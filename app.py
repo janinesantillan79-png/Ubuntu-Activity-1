@@ -23,7 +23,63 @@ class Student(db.Model):
 
 @app.route("/")
 def home():
-    return "Hello from Flask!"
+    return """<!doctype html>
+<html>
+<head><title>Flask App</title></head>
+<body>
+  <h1>Hello from Flask!</h1>
+  <h2>Endpoints</h2>
+  <ul>
+    <li><a href="/">GET /</a></li>
+    <li><a href="/health">GET /health</a></li>
+    <li><a href="/students">GET /students</a></li>
+    <li><a href="/phpmyadmin">phpMyAdmin</a></li>
+  </ul>
+
+  <h2>Get One Student (GET /students/&lt;id&gt;)</h2>
+  <form onsubmit="location.href='/students/' + this.sid.value; return false;">
+    ID: <input type="number" name="sid" min="1" required>
+    <button type="submit">Go</button>
+  </form>
+
+  <h2>Create Student (POST /students)</h2>
+  <form onsubmit="sendReq('POST', '/students', {name: this.sname.value, email: this.semail.value}); return false;">
+    Name: <input type="text" name="sname" required>
+    Email: <input type="email" name="semail" required>
+    <button type="submit">Create</button>
+  </form>
+
+  <h2>Update Student (PUT /students/&lt;id&gt;)</h2>
+  <form onsubmit="sendReq('PUT', '/students/' + this.sid.value, {name: this.sname.value, email: this.semail.value}); return false;">
+    ID: <input type="number" name="sid" min="1" required>
+    Name: <input type="text" name="sname" required>
+    Email: <input type="email" name="semail" required>
+    <button type="submit">Update</button>
+  </form>
+
+  <h2>Delete Student (DELETE /students/&lt;id&gt;)</h2>
+  <form onsubmit="sendReq('DELETE', '/students/' + this.sid.value); return false;">
+    ID: <input type="number" name="sid" min="1" required>
+    <button type="submit">Delete</button>
+  </form>
+
+  <h2>Response</h2>
+  <pre id="out"></pre>
+
+  <script>
+    async function sendReq(method, url, body) {
+      const opts = { method };
+      if (body) {
+        opts.headers = { 'Content-Type': 'application/json' };
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(url, opts);
+      const text = await res.text();
+      document.getElementById('out').textContent = res.status + ' ' + res.statusText + '\\n' + text;
+    }
+  </script>
+</body>
+</html>"""
 
 
 @app.route("/health")
